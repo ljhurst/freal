@@ -1,4 +1,4 @@
-import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
+import { UserManager, type UserManagerSettings, WebStorageStateStore } from 'oidc-client-ts';
 import { getContext } from 'svelte';
 import { type Api, createApi } from '@/lib/api/client';
 import { createDemoApi, isDemoMode } from '@/lib/api/demo';
@@ -46,20 +46,7 @@ export function createServices(win: Window): Services {
     };
   }
 
-  const session = new Session(
-    new UserManager({
-      authority: LASSO_AUTHORITY,
-      client_id: LASSO_CLIENT_ID,
-      redirect_uri: `${win.location.origin}/auth/callback`,
-      post_logout_redirect_uri: `${win.location.origin}/`,
-      response_type: 'code',
-      scope: LASSO_SCOPE,
-      extraQueryParams: { resource: API_RESOURCE },
-      extraTokenParams: { resource: API_RESOURCE },
-      userStore: new WebStorageStateStore({ store: win.localStorage }),
-      automaticSilentRenew: true,
-    }),
-  );
+  const session = new Session(new UserManager(oidcSettings(win)));
   const api = createApi({
     baseUrl: API_BASE_URL,
     accessToken: () => session.accessToken(),
@@ -74,6 +61,29 @@ export function createServices(win: Window): Services {
     router,
     theme,
     session,
+  };
+}
+
+/** How the app signs in to Lasso and keeps its access token fresh. */
+export function oidcSettings(win: Window): UserManagerSettings {
+  return {
+    authority: LASSO_AUTHORITY,
+    client_id: LASSO_CLIENT_ID,
+    redirect_uri: `${win.location.origin}/auth/callback`,
+    post_logout_redirect_uri: `${win.location.origin}/`,
+    response_type: 'code',
+    scope: LASSO_SCOPE,
+    // Lasso drops offline_access, and with it the refresh token, from any login not asking for
+    // consent. It grants consent without showing a page, so asking costs one redirect.
+    prompt: 'consent',
+    extraQueryParams: { resource: API_RESOURCE },
+    extraTokenParams: { resource: API_RESOURCE },
+    userStore: new WebStorageStateStore({ store: win.localStorage }),
+    automaticSilentRenew: true,
+    // A login without a refresh token renews in an iframe, which Lasso refuses to be framed in;
+    // left uncapped, that renewal times out and retries every few seconds for as long as the tab
+    // stays open.
+    maxSilentRenewTimeoutRetries: 2,
   };
 }
 
