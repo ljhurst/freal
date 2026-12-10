@@ -50,7 +50,8 @@
           <p>
             Luck is actual wins minus expected wins. Orange means the record flatters the team; blue
             means it undersells it. Lineup is how much of the best possible lineup the team set.
-            Trend is its points each week.
+            Trend is its points each week. Strength is points per week above the league average,
+            pulled toward zero while it could still be noise.
           </p>
           <p>
             Lucky or Unlucky shows when luck moved the record by a full win or more. Otherwise you

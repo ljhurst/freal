@@ -3,7 +3,7 @@
   import LuckBar from '@/lib/charts/LuckBar.svelte';
   import Meter from '@/lib/charts/Meter.svelte';
   import Sparkline from '@/lib/charts/Sparkline.svelte';
-  import { formatPoints, formatRecord } from '@/lib/format';
+  import { formatPoints, formatRecord, formatSigned } from '@/lib/format';
   import { seasonPath, teamPath } from '@/lib/router.svelte';
   import { byStanding } from '@/lib/season/order';
   import Chip from '@/lib/ui/Chip.svelte';
@@ -48,8 +48,8 @@
       <tr>
         <th scope="col">Team</th>
         <th scope="col">Record</th>
+        <th scope="col">Strength</th>
         <th scope="col" class="narrow-hide">PF</th>
-        <th scope="col" class="narrow-hide">PA</th>
         <th scope="col" class="mark">
           <PlainLink href={seasonPath(leagueId, year, 'luck')}>Luck</PlainLink>
         </th>
@@ -71,8 +71,8 @@
             <PlainLink href={teamPath(leagueId, year, team.team_id)}><TeamName {team} /></PlainLink>
           </th>
           <td>{formatRecord(team.standing.wins, team.standing.losses, team.standing.ties)}</td>
+          <td>{formatSigned(team.rating.points_above_average)}</td>
           <td class="narrow-hide">{formatPoints(team.standing.points_for)}</td>
-          <td class="narrow-hide">{formatPoints(team.standing.points_against)}</td>
           <td class="mark"><LuckBar luck={team.luck.luck} limit={luckScale} /></td>
           <td class="mark extra"><Meter value={team.efficiency.efficiency} label="Lineup efficiency" /></td>
           <td class="mark extra"><Sparkline points={pointsOf(team)} {...scoreRange} /></td>
@@ -106,7 +106,7 @@
 
   th,
   td {
-    padding: 0.75rem 0.6rem;
+    padding: 0.75rem 0.55rem;
     text-align: right;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
@@ -170,6 +170,10 @@
     th,
     td {
       padding: 0.7rem 0.3rem;
+    }
+
+    thead th {
+      letter-spacing: 0;
     }
   }
 </style>

@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from '@/App.svelte';
+import { formatSigned } from '@/lib/format';
 import { isForReal } from '@/lib/verdict';
 import { contextFor, fakeApi, league, seasonReport, services } from './helpers';
 
@@ -63,6 +64,22 @@ describe('the season page', () => {
     expect(playoffs('Team 6')).toBe('2-0');
     expect(playoffs('Team 5')).toBe('1-1');
     expect(playoffs('Team 3')).toBe('–');
+  });
+
+  it('shows strength beside the record in place of points against', async () => {
+    renderSeason('/leagues/1/2025');
+
+    const header = await screen.findByRole('columnheader', { name: 'Strength' });
+    const standings = within(header.closest('table') as HTMLElement);
+    const headers = standings.getAllByRole('columnheader').map((th) => th.textContent?.trim());
+    const row = standings.getByRole('link', { name: /^Team 6/ }).closest('tr') as HTMLElement;
+    const rating = seasonReport().teams.find((team) => team.name === 'Team 6')?.rating;
+
+    expect(headers.slice(0, 4)).toEqual(['Team', 'Record', 'Strength', 'PF']);
+    expect(headers).not.toContain('PA');
+    expect(within(row).getAllByRole('cell')[1]?.textContent).toBe(
+      formatSigned(rating?.points_above_average ?? Number.NaN),
+    );
   });
 
   it('switches views without leaving the page or fetching the season again', async () => {
