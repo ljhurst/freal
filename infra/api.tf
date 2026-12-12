@@ -101,7 +101,7 @@ resource "aws_lambda_function_url" "api" {
 }
 
 module "front" {
-  source = "git::https://github.com/ljhurst/stych.git//infra/modules/function-url-site?ref=v1.11.0"
+  source = "git::https://github.com/ljhurst/stych.git//infra/modules/function-url-site?ref=v1.12.0"
 
   domain_name    = local.api_domain
   function_url   = aws_lambda_function_url.api.function_url
